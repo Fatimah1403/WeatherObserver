@@ -2,30 +2,29 @@ package weather;
 
 public class WeatherStation {
     public static void main(String[] args) {
+        LoggerUtility logger = LoggerUtility.get();
         // (i) Register observers with subject
         WeatherData weatherData = new WeatherData();
+        WeatherDatabase db = new WeatherDatabase("data/weather.csv");
 
-        Observer current  = new CurrConDisplayObserver1();
-        Observer stats    = new StatisticsDisplayObserver2();
-        Observer forecast = new ForecastDisplayObserver3();
+        AlertService alerts = new AlertService();
+        WeatherFacade facade = new WeatherFacade(weatherData, db, alerts);
+        facade.registerObservers();
 
-        weatherData.registerObserver(current);
-        weatherData.registerObserver(stats);
-        weatherData.registerObserver(forecast);
+        // (ii) State changes via API handler (simulated JSON)
+        WeatherAPIHandler api = new WeatherAPIHandler();
 
-        // (ii) Subject's state changes (each setMeasurements triggers notify->update)
-        System.out.println("=== Update #1 ===");
-        weatherData.setMeasurements(80f, 65f, 30.4f);
+        System.out.println("=== API Update #1 ===");
+        api.applyJson("{\"temperature\":80,\"humidity\":65,\"pressure\":30.4}", facade);
 
-        System.out.println("=== Update #2 ===");
-        weatherData.setMeasurements(82f, 70f, 29.2f);
+        System.out.println("=== API Update #2 ===");
+        api.applyJson("{\"temperature\":82,\"humidity\":70,\"pressure\":29.2}", facade);
 
-        System.out.println("=== Update #3 ===");
-        weatherData.setMeasurements(78f, 90f, 29.2f);
+        System.out.println("=== API Update #3 ===");
+        api.applyJson("{\"temperature\":78,\"humidity\":90,\"pressure\":29.2}", facade);
 
-        // (iii) Affect observers accordingly (post-update actions)
-        current.doActions();
-        stats.doActions();
-        forecast.doActions();
+        // (iii) Report
+        logger.info("Generating report...");
+        facade.generateReport();
     }
 }

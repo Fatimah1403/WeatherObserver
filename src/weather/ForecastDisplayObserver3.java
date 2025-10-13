@@ -3,6 +3,12 @@ package weather;
 public class ForecastDisplayObserver3 implements Observer {
     private Float lastPressure = null;
     private String forecast = "No data yet";
+    private final AlertService alertService;
+    private final LoggerUtility logger = LoggerUtility.get();
+
+    public ForecastDisplayObserver3(AlertService alertService) {
+        this.alertService = alertService;
+    }
 
     @Override
     public void update(Subject subject) {
@@ -18,11 +24,14 @@ public class ForecastDisplayObserver3 implements Observer {
             }
             lastPressure = p;
             System.out.println("Forecast: " + forecast);
+            if ("Watch out for cooler, rainy weather".equals(forecast)) {
+                alertService.sendAlert("Forecast alert: Potential rain incoming.");
+            }
         }
     }
 
     @Override
     public void doActions() {
-        System.out.println("ForecastDisplay: notifying UI layer with forecast string...");
+        logger.info("ForecastDisplay: published forecast to UI.");
     }
 }

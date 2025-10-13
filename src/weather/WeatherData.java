@@ -1,13 +1,18 @@
 package weather;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
 public class WeatherData implements Subject{
     private final List<Observer> observers = new ArrayList<>();
-    private float temperature;
-    private float humidity;
-    private float pressure;
+    private Float temperature, humidity, pressure;
+
+    private WeatherDatabase database;
+    private LoggerUtility logger = LoggerUtility.get();
+
+    public void setDatabase(WeatherDatabase db) { this.database = db; }
+
 
     @Override
     public void registerObserver(Observer obs) {
@@ -28,16 +33,23 @@ public class WeatherData implements Subject{
     }
 
     // --- Subject state API (getters for pull model) ---
-    public float getTemperature() { return temperature; }
-    public float getHumidity()    { return humidity; }
-    public float getPressure()    { return pressure; }
+    public float getTemperature() { return temperature == null ? Float.NaN : temperature; }
+    public float getHumidity()    { return humidity == null ? Float.NaN : humidity; }
+    public float getPressure()    { return pressure == null ? Float.NaN : pressure; }
 
     // --- State change entry point
     public void setMeasurements(float temperature, float humidity, float pressure) {
         this.temperature = temperature;
         this.humidity = humidity;
         this.pressure = pressure;
-        notifyObservers(); // triggers the chain: notify -> each update(...)
+        logger.info(String.format("WeatherData updated: T=%.1f H=%.1f P=%.2f", temperature, humidity, pressure));
+
+        // Persist if configured
+        if (database != null) {
+            database.save(new WeatherRecord(Instant.now(), temperature, humidity, pressure));
+        }
+
+        notifyObservers();
 
 
     }
