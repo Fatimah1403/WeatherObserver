@@ -9,7 +9,7 @@ public class WeatherStation {
 
         AlertService alerts = new AlertService();
         WeatherFacade facade = new WeatherFacade(weatherData, db, alerts);
-        facade.registerObservers();
+        facade.registerDefaultObservers();
 
         // (ii) State changes via API handler (simulated JSON)
         WeatherAPIHandler api = new WeatherAPIHandler();

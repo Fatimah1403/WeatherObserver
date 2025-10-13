@@ -18,7 +18,7 @@ public class WeatherFacade {
     }
 
     /* Register our default observers */
-    public void registerObservers() {
+    public void registerDefaultObservers() {
         weatherData.registerObserver(new CurrConDisplayObserver1(alertService));
         weatherData.registerObserver(new StatisticsDisplayObserver2());
         weatherData.registerObserver(new ForecastDisplayObserver3(alertService));
